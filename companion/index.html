@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0f0f12">
+  <title>Lead CRM Companion</title>
+  <link rel="stylesheet" href="./styles.css">
+  <script src="./app.js" type="module"></script>
+</head>
+<body>
+  <div class="layout">
+    <header class="top">
+      <div class="top-line">
+        <div><a href="/" class="brand"><strong>Lead</strong> CRM</a><span class="edition">Companion</span></div>
+        <button id="sync" class="sync" type="button">Refresh</button>
+      </div>
+      <label class="search">Search contacts
+        <input type="search" id="search" placeholder="Search contacts" autocomplete="off">
+      </label>
+      <nav class="filters" aria-label="Filter contacts">
+        <button type="button" data-filter="" aria-pressed="true">All</button>
+        <button type="button" data-filter="due" aria-pressed="false">Due</button>
+        <button type="button" data-filter="New" aria-pressed="false">New</button>
+        <button type="button" data-filter="Contacted" aria-pressed="false">Contacted</button>
+        <button type="button" data-filter="Replied" aria-pressed="false">Replied</button>
+        <button type="button" data-filter="Won" aria-pressed="false">Won</button>
+        <button type="button" data-filter="Closed" aria-pressed="false">Closed</button>
+      </nav>
+    </header>
+    <p id="connection" class="connection" role="status">Connecting to Lead CRM…</p>
+    <main>
+      <h1 class="visually-hidden">Contacts</h1>
+      <ul id="cards" class="cards"></ul>
+      <section id="missing-edits" class="missing-edits" aria-label="Edits for unavailable contacts" hidden></section>
+      <p id="empty" class="empty" hidden></p>
+    </main>
+    <footer>
+      <a href="/">Desktop workspace</a>
+      <button id="forget" class="subtle" type="button">Clear saved phone data</button>
+    </footer>
+  </div>
+  <dialog id="editor" aria-labelledby="lead-title">
+    <header class="sheet-header">
+      <div><h2 id="lead-title"></h2><p id="lead-location"></p></div>
+      <button type="button" id="close">Close</button>
+    </header>
+    <div class="sheet-body">
+      <p id="detail-notice" role="status"></p>
+      <div id="actions" class="actions"></div>
+      <form id="lead-form">
+        <label>Status
+          <select name="status"><option>New</option><option>Contacted</option><option>Replied</option><option>Won</option><option>Closed</option></select>
+        </label>
+        <label>Follow-up date <input name="followUp" type="date"></label>
+        <label class="full">Notes <textarea name="notes" maxlength="4000" rows="4"></textarea></label>
+        <div class="actions full">
+          <button type="submit" class="primary">Save contact</button>
+          <button type="button" id="sync-contact">Sync edits</button>
+          <button type="button" id="discard" hidden>Discard queued edit</button>
+        </div>
+      </form>
+      <section aria-labelledby="activity-title">
+        <h3 id="activity-title">Activity</h3>
+        <form id="activity-form">
+          <div class="actions">
+            <select name="type" aria-label="Activity type"><option>Note</option><option>Call</option><option>Email</option><option>Meeting</option></select>
+            <input name="note" aria-label="Activity note" placeholder="Record an interaction" maxlength="2000" required>
+            <button type="submit">Log activity</button>
+          </div>
+        </form>
+        <ul id="activities" class="activities"></ul>
+      </section>
+    </div>
+  </dialog>
+</body>
+</html>

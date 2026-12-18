@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Lead CRM</title>
+  <link rel="stylesheet" href="/styles.css">
+  <script src="/app.js" type="module"></script>
+</head>
+<body>
+  <header class="app-header">
+    <a class="brand" href="/">Lead CRM</a>
+    <nav class="header-nav" aria-label="Workspace">
+      <a href="#find">Find businesses</a>
+      <a href="/companion/">Companion</a>
+      <span class="connection"><i></i> Local workspace</span>
+    </nav>
+  </header>
+  <main>
+    <section class="intro">
+      <div>
+        <h1>Contacts</h1>
+        <p>Organise leads, see which follow-ups are due and keep a record of every interaction.</p>
+      </div>
+      <button type="button" class="primary" id="new-lead">Add contact</button>
+    </section>
+    <div id="notice" role="status" aria-live="polite"></div>
+    <section class="overview" aria-label="Workspace overview">
+      <article><span>Total contacts</span><strong id="count">0</strong></article>
+      <article><span>Follow-ups due</span><strong id="due-count">0</strong></article>
+      <article><span>Won</span><strong id="won-count">0</strong></article>
+    </section>
+    <section class="panel discovery" id="find" aria-labelledby="discovery-title">
+      <div class="discovery-heading">
+        <h2 id="discovery-title">Find businesses</h2>
+        <p class="muted">Search by category and area, then review a result before adding it to your contacts.</p>
+      </div>
+      <form id="discovery-form">
+        <label>Category<select name="category" required><option value="">Loading categories…</option></select></label>
+        <label>City or town<input name="area" required maxlength="75" placeholder="Sample District"></label>
+        <label>Source<select name="source"><option value="demo">Fictional demo</option></select></label>
+        <button type="submit" class="primary" disabled>Search</button>
+      </form>
+      <p id="discovery-notice" class="muted" role="status" aria-live="polite"></p>
+      <ul id="discovery-results" class="discovery-results"></ul>
+    </section>
+    <div class="workspace">
+      <section class="panel contact-list" aria-labelledby="contacts-label">
+        <h2 id="contacts-label">Contact list</h2>
+        <div class="filters">
+          <label>Search <input type="search" id="search" placeholder="Name, category, area or phone"></label>
+          <label>Status <select id="status-filter">
+            <option value="">All contacts</option><option>New</option><option>Contacted</option><option>Replied</option><option>Won</option><option>Closed</option>
+          </select></label>
+        </div>
+        <div id="empty">
+          <h3>No contacts yet</h3>
+          <p>Add your first contact or try the workspace with fictional sample data.</p>
+          <button type="button" id="seed">Load demo contacts</button>
+        </div>
+        <div class="scroll-table"><table id="contact-table" hidden>
+          <thead><tr><th>Business</th><th>Status</th><th>Score</th><th>Follow-up</th></tr></thead>
+          <tbody id="contacts"></tbody>
+        </table></div>
+        <p id="no-matches" hidden>No contacts match your filters.</p>
+      </section>
+      <aside class="sidebar">
+        <section class="panel"><h2>Follow-ups</h2><ul id="due" class="simple-list"></ul></section>
+        <section class="panel"><h2>Conversion by score</h2><div id="bands"></div></section>
+        <section class="panel" id="duplicate-panel" hidden><h2>Possible duplicates</h2><div id="duplicates"></div></section>
+      </aside>
+    </div>
+  </main>
+  <dialog id="editor">
+    <header class="dialog-header">
+      <h2 id="editor-title">Add contact</h2>
+      <button type="button" id="close-dialog" aria-label="Close">Close</button>
+    </header>
+    <form id="lead-form">
+      <div class="form-grid">
+        <label>Business name <input required maxlength="200" name="name"></label>
+        <label>Category <input maxlength="200" name="category"></label>
+        <label>Area <input maxlength="200" name="area"></label>
+        <label>Phone <input type="tel" maxlength="200" name="phone"></label>
+        <label>Email <input maxlength="254" name="email"></label>
+        <label>Website <input maxlength="500" name="website"></label>
+        <label>Street address <input maxlength="500" name="address"></label>
+        <label>Opening hours <input maxlength="500" name="workingHours"></label>
+        <label>Source URL <input maxlength="500" name="sourceUrl"></label>
+        <label>Status <select name="status"><option>New</option><option>Contacted</option><option>Replied</option><option>Won</option><option>Closed</option></select></label>
+        <label>Rating out of 5 <input type="number" name="rating" min="0" max="5" step="0.1"></label>
+        <label>Review count <input type="number" name="reviews" min="0" max="100000000"></label>
+        <label>Follow-up date <input type="date" name="followUp"></label>
+      </div>
+      <label>Notes <textarea name="notes" maxlength="4000" rows="3"></textarea></label>
+      <div class="form-actions">
+        <button type="submit" class="primary">Save contact</button>
+        <button type="button" id="delete" class="danger" hidden>Delete contact</button>
+      </div>
+    </form>
+    <section id="activity-panel" hidden>
+      <h3>Activity history</h3>
+      <form id="activity-form">
+        <label>Type <select name="type"><option>Note</option><option>Call</option><option>Email</option><option>Meeting</option></select></label>
+        <label>Activity <input name="note" required maxlength="2000" placeholder="Write a note about this interaction"></label>
+        <button type="submit">Log activity</button>
+      </form>
+      <ul id="activities" class="simple-list"></ul>
+    </section>
+    <p id="editor-notice" role="status" aria-live="polite"></p>
+  </dialog>
+</body>
+</html>
