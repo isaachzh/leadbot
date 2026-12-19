@@ -74,6 +74,12 @@ export function createApp(dataDir, { searchBusinesses = discoverBusinesses } = {
       }
       if (method === 'GET' && staticFiles.has(route)) {
         const [name, type] = staticFiles.get(route)
+        // The original desktop markup uses inline event handlers and CSS.
+        // Scripts as elements and outbound network connections still require
+        // the local origin. The mobile companion retains its stricter policy.
+        if (route === '/') {
+          response.setHeader('Content-Security-Policy', "default-src 'self'; script-src 'self'; script-src-attr 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'self'")
+        }
         response.writeHead(200, { 'Content-Type': type })
         return response.end(readFileSync(new URL(`./public/${name}`, import.meta.url)))
       }
@@ -82,6 +88,13 @@ export function createApp(dataDir, { searchBusinesses = discoverBusinesses } = {
       }
       if (method === 'POST' && route === '/api/discovery/search') {
         return json(response, 200, await searchBusinesses(await readJson(request)))
+      }
+      if (method === 'GET' && route === '/api/leads/export') {
+        response.writeHead(200, {
+          'Content-Type': 'text/csv; charset=utf-8',
+          'Content-Disposition': 'attachment; filename="lead-crm-contacts.csv"'
+        })
+        return response.end(store.csvExport())
       }
       if (method === 'GET' && route === '/api/workspace') return json(response, 200, store.snapshot())
       if (method === 'POST' && route === '/api/leads') return json(response, 201, store.create(await readJson(request)))

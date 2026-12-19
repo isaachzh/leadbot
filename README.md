@@ -1,8 +1,21 @@
 # Lead CRM
 
-A local business contact manager with discovery, lead scoring, follow-up tracking and a mobile companion. A new workspace starts with an empty SQLite database.
+Lead CRM brings business discovery, lead management and conversion analysis together in a single workspace. Search public business listings, review results, prioritise follow-ups and record interactions. The mobile companion lets you review your contact list and queue edits when the desktop is temporarily offline.
 
-![Lead CRM desktop showing fictional business search results and one saved contact](docs/desktop-demo.png)
+This edition uses the original dashboard design and a fresh local SQLite database. It opens directly into the workspace without a sign-in.
+
+## Main features
+
+| Area | What it does |
+| --- | --- |
+| Overview | Shows estimated pipeline value, ranked follow-ups, lead counts, activity and recorded deal amounts. |
+| Leads | Switch between grid and list views, filter contacts, open profiles, record deals and log activity. |
+| Scraper | Search by business type and area and review results before saving. Includes fictional demo results for an offline walkthrough. |
+| Analytics | Compare lead outcomes across score bands and pipeline stages. |
+| Companion | Review contacts from a phone layout, queue offline edits and sync them after reconnecting. |
+
+
+![Original Lead CRM Overview populated with fictional contacts and a sample estimated pipeline value](docs/desktop-demo.png)
 
 ## Run locally
 
@@ -16,12 +29,16 @@ The desktop workspace opens at [http://127.0.0.1:3040](http://127.0.0.1:3040). T
 
 ## Test the workflow
 
-1. Under **Find businesses**, choose a category, enter **Sample District**, and use **Fictional demo**. Search results stay in the preview until you choose **Review contact** and save one.
-2. Open the saved contact to set a follow-up and log a note, call, email or meeting. The dashboard shows contacts due for follow-up and won contacts by score band.
+1. Open **Scraper** from the bottom navigation, choose a category, enter **Sample District**, select **Fictional demo**, and click **Start Scraping**. Search results stay in the preview until you choose **Review contact** and save one.
+2. Open the saved contact in **Leads**. Edit its details, set a follow-up and log a note, call, email or meeting. On **Home**, the overview shows ranked follow-ups. **Stats** shows won contacts by score band.
 3. Open **Companion** to work with the same lead list on a narrow screen. Update a status, follow-up date or note. Reopen the contact on the desktop to see the update.
 4. For a duplicate, review both records and choose which to retain. Both activity histories move into the retained record.
 
-You can also use **Load demo contacts** on an empty workspace to try the contacts and analytics screens directly.
+To load a ready-made fictional example, open the gear icon and select **Load demo contacts** in an empty workspace.
+
+![Fictional Scraper results awaiting review](docs/scraper-demo.png)
+
+The Pipeline Value card uses an estimate you enter per active outreach lead. Mark a contact **Won** and enter your actual upfront and monthly amounts with the close date to populate Cash Tracker. The estimate stays separate from recorded deal amounts.
 
 ## Live business discovery
 
@@ -52,6 +69,6 @@ Open the companion while connected before working offline. It can show the last 
 
 The app creates `data/leads.sqlite`. To back up or restore it, stop the server before copying the file. Set `LEAD_CRM_DATA_DIR` for a separate workspace or `PORT` for a different local port. Keep database files, exports and backups out of Git.
 
-Contact priority uses rating, review volume and website presence, with extra weight for overdue and new leads in the follow-up list. Interactions are recorded manually. There is no cloud account, Firebase deployment or automated messaging.
+Contact priority uses rating, review volume and website presence, with additional weight for open business hours, overdue follow-ups and new leads. Unknown opening hours receive no open-hours bonus. Use the gear icon to export contacts as CSV. Interactions are recorded manually. The local edition supports manual interaction records and individual phone or WhatsApp links in the companion. Cloud accounts, scheduled bulk scraping, messaging flows and automated sending are excluded from this release.
 
-Run `npm test` for the disposable database and discovery tests. The local API, discovery provider and SQLite store are in [server.mjs](server.mjs), [discovery.mjs](discovery.mjs) and [store.mjs](store.mjs).
+Run `npm test` for the six checks covering local persistence, duplicate merges, opening hours, CSV export, discovery and schema migration. The browser workflows were also tested with fictional data. The local API, discovery provider and SQLite store are in [server.mjs](server.mjs), [discovery.mjs](discovery.mjs) and [store.mjs](store.mjs).

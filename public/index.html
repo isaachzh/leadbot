@@ -1,113 +1,767 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Lead CRM</title>
-  <link rel="stylesheet" href="/styles.css">
-  <script src="/app.js" type="module"></script>
+<meta charset="utf-8"/>
+<meta content="width=device-width,initial-scale=1,viewport-fit=cover" name="viewport"/>
+<meta content="#0a0a0c" name="theme-color"/>
+<title>LEAD CRM</title>
+<link href="/styles.css" rel="stylesheet"/>
+<script defer="" src="/app.js"></script>
 </head>
 <body>
-  <header class="app-header">
-    <a class="brand" href="/">Lead CRM</a>
-    <nav class="header-nav" aria-label="Workspace">
-      <a href="#find">Find businesses</a>
-      <a href="/companion/">Companion</a>
-      <span class="connection"><i></i> Local workspace</span>
-    </nav>
-  </header>
-  <main>
-    <section class="intro">
-      <div>
-        <h1>Contacts</h1>
-        <p>Organise leads, see which follow-ups are due and keep a record of every interaction.</p>
-      </div>
-      <button type="button" class="primary" id="new-lead">Add contact</button>
-    </section>
-    <div id="notice" role="status" aria-live="polite"></div>
-    <section class="overview" aria-label="Workspace overview">
-      <article><span>Total contacts</span><strong id="count">0</strong></article>
-      <article><span>Follow-ups due</span><strong id="due-count">0</strong></article>
-      <article><span>Won</span><strong id="won-count">0</strong></article>
-    </section>
-    <section class="panel discovery" id="find" aria-labelledby="discovery-title">
-      <div class="discovery-heading">
-        <h2 id="discovery-title">Find businesses</h2>
-        <p class="muted">Search by category and area, then review a result before adding it to your contacts.</p>
-      </div>
-      <form id="discovery-form">
-        <label>Category<select name="category" required><option value="">Loading categories…</option></select></label>
-        <label>City or town<input name="area" required maxlength="75" placeholder="Sample District"></label>
-        <label>Source<select name="source"><option value="demo">Fictional demo</option></select></label>
-        <button type="submit" class="primary" disabled>Search</button>
-      </form>
-      <p id="discovery-notice" class="muted" role="status" aria-live="polite"></p>
-      <ul id="discovery-results" class="discovery-results"></ul>
-    </section>
-    <div class="workspace">
-      <section class="panel contact-list" aria-labelledby="contacts-label">
-        <h2 id="contacts-label">Contact list</h2>
-        <div class="filters">
-          <label>Search <input type="search" id="search" placeholder="Name, category, area or phone"></label>
-          <label>Status <select id="status-filter">
-            <option value="">All contacts</option><option>New</option><option>Contacted</option><option>Replied</option><option>Won</option><option>Closed</option>
-          </select></label>
-        </div>
-        <div id="empty">
-          <h3>No contacts yet</h3>
-          <p>Add your first contact or try the workspace with fictional sample data.</p>
-          <button type="button" id="seed">Load demo contacts</button>
-        </div>
-        <div class="scroll-table"><table id="contact-table" hidden>
-          <thead><tr><th>Business</th><th>Status</th><th>Score</th><th>Follow-up</th></tr></thead>
-          <tbody id="contacts"></tbody>
-        </table></div>
-        <p id="no-matches" hidden>No contacts match your filters.</p>
-      </section>
-      <aside class="sidebar">
-        <section class="panel"><h2>Follow-ups</h2><ul id="due" class="simple-list"></ul></section>
-        <section class="panel"><h2>Conversion by score</h2><div id="bands"></div></section>
-        <section class="panel" id="duplicate-panel" hidden><h2>Possible duplicates</h2><div id="duplicates"></div></section>
-      </aside>
+<div aria-live="polite" id="toastWrap" role="status"></div>
+<header class="hdr">
+<div class="hdr-logo">
+<div class="logo-mark">
+<svg fill="none" height="15" viewbox="0 0 22 20" width="16">
+<path d="M11 1L1 18h4l6-10.5L17 18h4L11 1z" fill="#1a1000">
+</path>
+<path d="M8.5 14.5l2.5-4 2.5 4" fill="none" stroke="#1a1000" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.6">
+</path>
+</svg>
+</div>
+  LEAD
+ </div>
+<div class="hdr-right">
+<a class="hdr-export" href="/companion/">
+   Companion
+  </a>
+<span class="hdr-count" id="hdrCount">
+   0 leads
+  </span>
+<div aria-label="Settings" class="hdr-gear" onclick="openSettings()" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openSettings()}" role="button" tabindex="0">
+<svg fill="none" height="14" stroke="currentColor" stroke-width="2" viewbox="0 0 24 24" width="14">
+<circle cx="12" cy="12" r="3">
+</circle>
+<path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z">
+</path>
+</svg>
+</div>
+</div>
+</header>
+<div class="settings-overlay" id="settingsOverlay" onclick="if(event.target===this)closeSettings()">
+<div class="settings-sheet">
+<div class="settings-handle">
+</div>
+<div class="sec-label">
+   Accent Color
+  </div>
+<div class="color-swatches" id="colorSwatches">
+</div>
+<div class="color-custom-row">
+<div class="color-pick-preview" id="colorPickPreview">
+</div>
+<div style="flex:1">
+<div style="font-size:11px;color:var(--t2);margin-bottom:4px">
+     Custom color
     </div>
-  </main>
-  <dialog id="editor">
-    <header class="dialog-header">
-      <h2 id="editor-title">Add contact</h2>
-      <button type="button" id="close-dialog" aria-label="Close">Close</button>
-    </header>
-    <form id="lead-form">
-      <div class="form-grid">
-        <label>Business name <input required maxlength="200" name="name"></label>
-        <label>Category <input maxlength="200" name="category"></label>
-        <label>Area <input maxlength="200" name="area"></label>
-        <label>Phone <input type="tel" maxlength="200" name="phone"></label>
-        <label>Email <input maxlength="254" name="email"></label>
-        <label>Website <input maxlength="500" name="website"></label>
-        <label>Street address <input maxlength="500" name="address"></label>
-        <label>Opening hours <input maxlength="500" name="workingHours"></label>
-        <label>Source URL <input maxlength="500" name="sourceUrl"></label>
-        <label>Status <select name="status"><option>New</option><option>Contacted</option><option>Replied</option><option>Won</option><option>Closed</option></select></label>
-        <label>Rating out of 5 <input type="number" name="rating" min="0" max="5" step="0.1"></label>
-        <label>Review count <input type="number" name="reviews" min="0" max="100000000"></label>
-        <label>Follow-up date <input type="date" name="followUp"></label>
-      </div>
-      <label>Notes <textarea name="notes" maxlength="4000" rows="3"></textarea></label>
-      <div class="form-actions">
-        <button type="submit" class="primary">Save contact</button>
-        <button type="button" id="delete" class="danger" hidden>Delete contact</button>
-      </div>
-    </form>
-    <section id="activity-panel" hidden>
-      <h3>Activity history</h3>
-      <form id="activity-form">
-        <label>Type <select name="type"><option>Note</option><option>Call</option><option>Email</option><option>Meeting</option></select></label>
-        <label>Activity <input name="note" required maxlength="2000" placeholder="Write a note about this interaction"></label>
-        <button type="submit">Log activity</button>
-      </form>
-      <ul id="activities" class="simple-list"></ul>
-    </section>
-    <p id="editor-notice" role="status" aria-live="polite"></p>
-  </dialog>
+<input id="colorPickInput" oninput="applyColor(this.value)" style="width:100%;height:32px;border:1px solid var(--border);border-radius:6px;background:var(--s2);cursor:pointer;padding:2px" type="color"/>
+</div>
+</div>
+<div class="div">
+</div>
+<div class="sec-label">
+   Export
+  </div>
+<a download="" href="/api/leads/export" onclick="closeSettings()" style="display:flex;align-items:center;justify-content:center;gap:7px;padding:11px 14px;background:var(--a-dim);border:1px solid rgba(201,169,110,.3);border-radius:var(--r-sm);color:var(--a);font-size:13px;font-weight:700;text-decoration:none;margin-bottom:4px">
+<svg fill="none" height="14" stroke="currentColor" stroke-width="2.5" viewbox="0 0 24 24" width="14">
+<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4">
+</path>
+<polyline points="7 10 12 15 17 10">
+</polyline>
+<line x1="12" x2="12" y1="15" y2="3">
+</line>
+</svg>
+   Download All Leads as CSV
+  </a>
+<div class="div">
+</div>
+<div class="sec-label">
+   Card Appearance
+  </div>
+<div class="toggle-row">
+<span>
+    Hours status tinting
+   </span>
+<label class="tog">
+<input id="hrsTintToggle" onchange="setHrsTint(this.checked)" type="checkbox"/>
+<span class="tog-slider">
+</span>
+</label>
+</div>
+<div class="div">
+</div>
+<div class="sec-label">
+   Duplicate Detector
+  </div>
+<button onclick="openDupes()" style="display:flex;align-items:center;justify-content:center;gap:7px;width:100%;padding:11px 14px;background:var(--s3);border:1px solid var(--border2);border-radius:var(--r-sm);color:var(--t1);font-size:13px;font-weight:700;cursor:pointer">
+<svg fill="none" height="14" stroke="currentColor" stroke-width="2.5" viewbox="0 0 24 24" width="14">
+<rect height="13" rx="2" width="13" x="9" y="9">
+</rect>
+<path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1">
+</path>
+</svg>
+   Find Duplicate Leads
+  </button>
+<div class="div">
+</div>
+<div class="sec-label">
+   Local workspace
+  </div>
+<button class="btn-pri" onclick="loadDemo()" type="button">
+   Load demo contacts
+  </button>
+<p class="local-hint">
+   Fictional examples only. Available on an empty workspace.
+  </p>
+<a class="local-link" href="/companion/">
+   Open Mobile Companion
+  </a>
+</div>
+</div>
+<div class="detail" id="detail">
+<div class="d-hdr">
+<div aria-label="Close detail" class="back" onclick="closeDetail()" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();this.click()}" role="button" tabindex="0">
+<svg fill="none" height="14" stroke="currentColor" stroke-width="2.5" viewbox="0 0 24 24" width="14">
+<path d="M19 12H5M12 5l-7 7 7 7">
+</path>
+</svg>
+</div>
+<div class="d-title" id="dTitle">
+   Lead
+  </div>
+</div>
+<div class="d-body" id="dBody">
+</div>
+</div>
+<div class="pg on" id="pg-dashboard">
+<div class="pg-title">
+  Overview
+ </div>
+<div class="pipe-hero">
+<div class="pipe-hero-lbl">
+<svg fill="none" height="13" stroke="currentColor" stroke-width="2.5" viewbox="0 0 24 24" width="13">
+<line x1="12" x2="12" y1="1" y2="23">
+</line>
+<path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6">
+</path>
+</svg>
+   Pipeline Value
+  </div>
+<div class="pipe-hero-n" id="pipeValue">
+   RM 0
+  </div>
+<div class="pipe-hero-sub">
+<span class="pipe-hero-pill" id="pipeCount">
+    0 active leads
+   </span>
+<span style="color:var(--t3)">
+    @ RM
+    <input aria-label="Estimated value per closed deal in RM" id="pipeRate" min="0" oninput="recalcPipeline()" step="100" style="width:60px;background:transparent;border:none;border-bottom:1px dashed var(--border2);color:var(--a);font-weight:700;font-size:12px;padding:0 2px;text-align:center" type="number" value="0"/>
+    per close
+   </span>
+</div>
+</div>
+<div class="stat-grid">
+<div class="stat" style="--glow:rgba(201,169,110,.18);--nc:var(--a)">
+<div class="stat-n" id="st-total">
+    —
+   </div>
+<div class="stat-lbl">
+    Total Leads
+   </div>
+</div>
+<div class="stat" style="--glow:rgba(52,211,153,.18);--nc:var(--green)">
+<div class="stat-n" id="st-today">
+    —
+   </div>
+<div class="stat-lbl">
+    New Today
+   </div>
+</div>
+<div class="stat" style="--glow:rgba(251,191,36,.18);--nc:var(--amber)">
+<div class="stat-n" id="st-contacted">
+    —
+   </div>
+<div class="stat-lbl">
+    Contacted
+   </div>
+</div>
+<div class="stat" style="--glow:rgba(52,211,153,.18);--nc:var(--green)">
+<div class="stat-n" id="st-closed">
+    —
+   </div>
+<div class="stat-lbl">
+    Closed
+   </div>
+</div>
+</div>
+<div class="card" style="border-color:rgba(248,113,113,.2);background:linear-gradient(180deg,rgba(248,113,113,.04) 0%,var(--s1) 100%)">
+<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px">
+<div class="sec-label" style="margin:0;color:var(--red)">
+<svg fill="currentColor" height="11" style="display:inline;vertical-align:-1px;margin-right:4px" viewbox="0 0 24 24" width="11">
+<path d="M13 2L3 14h7l-1 8 10-12h-7l1-8z">
+</path>
+</svg>
+    Today's Hit List
+   </div>
+<span style="font-size:10px;color:var(--t3)">
+    Top 5 by score · open · overdue
+   </span>
+</div>
+<div id="dash-hitlist">
+<div class="empty">
+<div class="empty-txt">
+     No leads to action
+    </div>
+</div>
+</div>
+</div>
+<div class="stat-grid" style="grid-template-columns:1fr 1fr">
+<div class="card" style="margin:0;padding:14px">
+<div class="sec-label" style="margin-bottom:6px">
+    Activities Today
+   </div>
+<div style="font-size:28px;font-weight:800;color:var(--green);line-height:1">
+<span id="wa-today">
+     —
+    </span>
+</div>
+<div style="font-size:11px;color:var(--t2);margin-top:4px">
+<span id="wa-week">
+     —
+    </span>
+    this week
+   </div>
+<div aria-hidden="true" id="wa-spark" style="display:flex;align-items:flex-end;gap:3px;height:30px;margin-top:8px">
+</div>
+</div>
+<div class="card" style="margin:0;padding:14px">
+<div class="sec-label" style="margin-bottom:6px">
+    Reply Rate
+   </div>
+<div style="font-size:28px;font-weight:800;color:var(--purple);line-height:1">
+<span id="conv-reply">
+     —
+    </span>
+<span style="font-size:14px;color:var(--t2)">
+     %
+    </span>
+</div>
+<div style="font-size:11px;color:var(--t2);margin-top:4px">
+<span id="conv-close">
+     —
+    </span>
+    % close
+   </div>
+<div style="height:30px;margin-top:8px;display:flex;align-items:center;gap:4px">
+<div style="flex:1;height:5px;background:var(--s3);border-radius:3px;overflow:hidden">
+<div id="conv-bar" style="height:100%;background:linear-gradient(90deg,var(--a),var(--green));width:0%;transition:width .5s">
+</div>
+</div>
+</div>
+</div>
+</div>
+<div class="card" style="border-color:rgba(52,211,153,.25);background:linear-gradient(180deg,rgba(52,211,153,.05) 0%,var(--s1) 100%)">
+<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px">
+<div class="sec-label" style="margin:0;color:var(--green)">
+    💰 Cash Tracker
+   </div>
+<span style="font-size:10px;color:var(--t3)">
+    Real money · closed deals only
+   </span>
+</div>
+<div id="cash-grid" style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px">
+<div style="padding:10px 12px;background:var(--s2);border-radius:var(--r-sm);min-height:60px">
+<div style="font-size:10px;color:var(--t3);font-weight:700;text-transform:uppercase;letter-spacing:.5px">
+     Total Upfront
+    </div>
+<div style="font-size:20px;font-weight:800;color:var(--green);line-height:1.2;margin-top:2px">
+     RM
+     <span id="cash-upfront">
+      0
+     </span>
+</div>
+</div>
+<div style="padding:10px 12px;background:var(--s2);border-radius:var(--r-sm);min-height:60px">
+<div style="font-size:10px;color:var(--t3);font-weight:700;text-transform:uppercase;letter-spacing:.5px">
+     MRR (Monthly)
+    </div>
+<div style="font-size:20px;font-weight:800;color:var(--a);line-height:1.2;margin-top:2px">
+     RM
+     <span id="cash-mrr">
+      0
+     </span>
+</div>
+</div>
+<div style="padding:10px 12px;background:var(--s2);border-radius:var(--r-sm);min-height:60px">
+<div style="font-size:10px;color:var(--t3);font-weight:700;text-transform:uppercase;letter-spacing:.5px">
+     ARR (Yearly)
+    </div>
+<div style="font-size:18px;font-weight:800;color:var(--purple);line-height:1.2;margin-top:2px">
+     RM
+     <span id="cash-arr">
+      0
+     </span>
+</div>
+</div>
+<div style="padding:10px 12px;background:var(--s2);border-radius:var(--r-sm);min-height:60px">
+<div style="font-size:10px;color:var(--t3);font-weight:700;text-transform:uppercase;letter-spacing:.5px">
+     This Month
+    </div>
+<div style="font-size:18px;font-weight:800;color:var(--blue);line-height:1.2;margin-top:2px">
+     RM
+     <span id="cash-month">
+      0
+     </span>
+</div>
+<div style="font-size:10px;color:var(--t3);margin-top:2px">
+<span id="cash-month-deals">
+      0
+     </span>
+     new deals
+    </div>
+</div>
+</div>
+<div style="display:flex;align-items:center;justify-content:space-between;font-size:11px;color:var(--t2);padding:6px 2px 0">
+<span>
+<b id="cash-active">
+     0
+    </b>
+    active ·
+    <b id="cash-total-deals">
+     0
+    </b>
+    total
+   </span>
+<button onclick="openCashList()" style="background:transparent;border:1px solid var(--border2);color:var(--t1);padding:5px 10px;border-radius:var(--r-sm);font-size:11px;font-weight:700;cursor:pointer">
+    View Deals
+   </button>
+</div>
+</div>
+<div class="card">
+<div class="sec-label">
+   By Category
+  </div>
+<div id="dash-cats">
+<div class="empty">
+<div class="empty-txt">
+     No data yet
+    </div>
+</div>
+</div>
+</div>
+<div class="card">
+<div class="sec-label">
+   Pipeline
+  </div>
+<div id="dash-funnel">
+</div>
+</div>
+<div class="card">
+<div class="sec-label">
+   Follow-ups Due
+  </div>
+<div id="dash-followups">
+<div class="empty">
+<div class="empty-txt">
+     No follow-ups due
+    </div>
+</div>
+</div>
+</div>
+<div class="card">
+<div class="sec-label">
+   Recent Leads
+  </div>
+<div id="dash-recent">
+<div class="empty">
+<div class="empty-txt">
+     No leads yet
+    </div>
+</div>
+</div>
+</div>
+</div>
+<div class="pg" id="pg-leads">
+<div class="leads-top">
+<div class="pg-title" style="margin:0">
+   Leads
+  </div>
+<div style="display:flex;align-items:center;gap:6px">
+<div class="leads-count" id="leadsCount">
+    —
+   </div>
+<div class="view-btns">
+<div class="view-btn" id="vb-list" onclick="setView('list')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();this.click()}" role="button" tabindex="0" title="List">
+<svg fill="none" height="12" stroke="currentColor" stroke-width="2.5" viewbox="0 0 24 24" width="12">
+<line x1="8" x2="21" y1="6" y2="6">
+</line>
+<line x1="8" x2="21" y1="12" y2="12">
+</line>
+<line x1="8" x2="21" y1="18" y2="18">
+</line>
+<line x1="3" x2="3.01" y1="6" y2="6">
+</line>
+<line x1="3" x2="3.01" y1="12" y2="12">
+</line>
+<line x1="3" x2="3.01" y1="18" y2="18">
+</line>
+</svg>
+</div>
+<div class="view-btn on" id="vb-grid" onclick="setView('grid')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();this.click()}" role="button" tabindex="0" title="Grid">
+<svg fill="none" height="12" stroke="currentColor" stroke-width="2.5" viewbox="0 0 24 24" width="12">
+<rect height="7" width="7" x="3" y="3">
+</rect>
+<rect height="7" width="7" x="14" y="3">
+</rect>
+<rect height="7" width="7" x="14" y="14">
+</rect>
+<rect height="7" width="7" x="3" y="14">
+</rect>
+</svg>
+</div>
+</div>
+<button class="local-add" onclick="newLead()" type="button">
+    + Add Lead
+   </button>
+</div>
+</div>
+<div class="search-wrap">
+<svg class="si" fill="none" height="14" stroke="currentColor" stroke-width="2" viewbox="0 0 24 24" width="14">
+<circle cx="11" cy="11" r="8">
+</circle>
+<path d="m21 21-4.35-4.35">
+</path>
+</svg>
+<input aria-label="Search contacts" class="s-in" id="searchIn" oninput="debSearch()" placeholder="Search name, phone, email, address..."/>
+</div>
+<div class="filter-row" id="savedViews" style="margin-bottom:8px">
+</div>
+<div style="display:flex;align-items:center;gap:8px;margin-bottom:8px">
+<span class="chip" id="qfOpenChip" onclick="toggleOpenNowFilter()" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();this.click()}" role="button" style="display:inline-flex;align-items:center;gap:5px;flex-shrink:0" tabindex="0">
+<span class="pulse-dot" style="color:#34d399">
+</span>
+   Open Now
+  </span>
+<span class="chip" id="qfClosingChip" onclick="toggleClosingFilter()" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();this.click()}" role="button" style="display:inline-flex;align-items:center;gap:5px;flex-shrink:0" tabindex="0">
+<span style="color:#fbbf24;font-size:8px">
+    ●
+   </span>
+   Closing Soon
+  </span>
+<span style="font-size:11px;color:var(--t3);flex-shrink:0">
+   Hours filter
+  </span>
+</div>
+<div class="filter-row" id="statusFilters">
+<span class="chip on" data-st="all" onclick="setSt('all',this)" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();this.click()}" role="button" tabindex="0">
+   All
+  </span>
+<span class="chip" data-st="New" onclick="setSt('New',this)" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();this.click()}" role="button" tabindex="0">
+   New
+  </span>
+<span class="chip" data-st="Contacted" onclick="setSt('Contacted',this)" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();this.click()}" role="button" tabindex="0">
+   Contacted
+  </span>
+<span class="chip" data-st="Replied" onclick="setSt('Replied',this)" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();this.click()}" role="button" tabindex="0">
+   Replied
+  </span>
+<span class="chip" data-st="Won" onclick="setSt('Won',this)" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();this.click()}" role="button" tabindex="0">
+   Won
+  </span>
+<span class="chip" data-st="Closed" onclick="setSt('Closed',this)" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();this.click()}" role="button" tabindex="0">
+   Closed
+  </span>
+</div>
+<div class="filter-row" id="catFilters">
+<span class="chip on" data-cat="all" onclick="setCat('all',this)" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();this.click()}" role="button" tabindex="0">
+   All Types
+  </span>
+</div>
+<button class="filter-toggle" id="advFilterBtn" onclick="toggleAdvFilters()">
+<svg fill="none" height="14" stroke="currentColor" stroke-width="2" viewbox="0 0 24 24" width="14">
+<polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3">
+</polygon>
+</svg>
+  More Filters
+  <span class="filter-count" id="advFilterCount" style="display:none">
+   0
+  </span>
+<svg fill="none" height="12" id="advFilterCaret" stroke="currentColor" stroke-width="2.5" style="margin-left:4px;transition:transform .2s" viewbox="0 0 24 24" width="12">
+<polyline points="6 9 12 15 18 9">
+</polyline>
+</svg>
+</button>
+<div class="filter-collapse" id="advFilters">
+<div class="filter-row" id="hoursFilters">
+<span class="chip on" data-hf="all" onclick="setHF('all',this);updateAdvCount()" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();this.click()}" role="button" tabindex="0">
+    All Hours
+   </span>
+<span class="chip" data-hf="open" onclick="setHF('open',this);updateAdvCount()" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();this.click()}" role="button" tabindex="0">
+<span class="pulse-dot" style="color:#34d399">
+</span>
+    Open Now
+   </span>
+<span class="chip" data-hf="closing_soon" onclick="setHF('closing_soon',this);updateAdvCount()" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();this.click()}" role="button" tabindex="0">
+    Closing Soon
+   </span>
+<span class="chip" data-hf="closed" onclick="setHF('closed',this);updateAdvCount()" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();this.click()}" role="button" tabindex="0">
+    Closed
+   </span>
+</div>
+<div class="filter-row" id="websiteFilters">
+<span class="chip on" data-wf="all" onclick="setWF('all',this);updateAdvCount()" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();this.click()}" role="button" tabindex="0">
+    All Sites
+   </span>
+<span class="chip" data-wf="0" onclick="setWF('0',this);updateAdvCount()" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();this.click()}" role="button" tabindex="0">
+    No Website
+   </span>
+<span class="chip" data-wf="1" onclick="setWF('1',this);updateAdvCount()" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();this.click()}" role="button" tabindex="0">
+    Has Website
+   </span>
+</div>
+</div>
+<div class="grid-view" id="leadsList">
+</div>
+<button class="load-more" id="loadMore" onclick="loadMoreLeads()" style="display:none">
+  Load more
+ </button>
+</div>
+<div class="pg" id="pg-scraper">
+<div class="pg-title">
+  Scraper
+ </div>
+<div class="card">
+<div style="margin-bottom:12px">
+<label class="form-lbl" for="scrCats">
+    Business Type
+   </label>
+<select aria-label="Business type" class="form-in" id="scrCats">
+<option value="">
+     Loading categories…
+    </option>
+</select>
+</div>
+<div style="margin-bottom:12px">
+<label class="form-lbl">
+    Area (city or town)
+   </label>
+<input aria-label="Area" class="form-in" id="scrArea" maxlength="80" placeholder="e.g. Kuala Lumpur"/>
+</div>
+<div style="margin-bottom:12px">
+<label class="form-lbl" for="scrSource">
+    Source
+   </label>
+<select class="form-in" id="scrSource">
+<option value="demo">
+     Fictional demo
+    </option>
+<option disabled="" value="osm">
+     OpenStreetMap (configure provider)
+    </option>
+</select>
+<p class="local-hint">
+    Searches preview results before saving. OpenStreetMap ratings and review counts are generally unavailable.
+   </p>
+</div>
+<div class="g2" style="margin-bottom:12px">
+<div>
+<label class="form-lbl">
+     Min Reviews
+     <span id="minRevLbl" style="color:var(--a)">
+      0
+     </span>
+</label>
+<input aria-label="Minimum reviews" id="minRev" max="200" min="0" oninput="rng(this,'minRevLbl')" type="range" value="0"/>
+</div>
+<div>
+<label class="form-lbl">
+     Max Leads
+     <span id="maxLbl" style="color:var(--a)">
+      10
+     </span>
+</label>
+<input aria-label="Maximum results" id="maxLeads" max="20" min="1" oninput="rng(this,'maxLbl')" step="1" type="range" value="10"/>
+</div>
+</div>
+<div class="tgl-row">
+<div>
+<div class="tgl-lbl">
+     Only businesses without websites
+    </div>
+<div class="tgl-sub">
+     Filter the preview to businesses without a listed website
+    </div>
+</div>
+<label class="tgl">
+<input aria-label="Only businesses without websites" id="noWebTgl" type="checkbox"/>
+<span class="tgl-s">
+</span>
+</label>
+</div>
+</div>
+<button class="start-btn" id="startBtn" onclick="toggleScrape()">
+<svg fill="currentColor" height="14" viewbox="0 0 24 24" width="14">
+<path d="M8 5v14l11-7z">
+</path>
+</svg>
+  Start Scraping
+ </button>
+<div class="prog-wrap" id="progWrap">
+<div class="prog-top">
+<span id="progTxt">
+    Scraping...
+   </span>
+<span id="progN">
+    0 leads
+   </span>
+</div>
+<div class="prog-bg">
+<div class="prog-bar" id="progBar" style="width:0%">
+</div>
+</div>
+</div>
+<div class="log-box" id="logBox">
+</div>
+<div class="local-hint" id="scrapeAttribution" role="status">
+</div>
+<div aria-live="polite" class="local-results" id="scrapeResults">
+</div>
+</div>
+<div class="pg" id="pg-stats">
+<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:4px">
+<div class="pg-title" style="margin:0">
+   Analytics
+  </div>
+<button onclick="openDupes()" style="display:flex;align-items:center;gap:5px;padding:7px 12px;background:var(--s3);border:1px solid var(--border);border-radius:var(--r-sm);font-size:11px;font-weight:600;color:var(--t2);cursor:pointer;min-height:36px">
+<svg fill="none" height="13" stroke="currentColor" stroke-width="2.5" viewbox="0 0 24 24" width="13">
+<circle cx="12" cy="12" r="3">
+</circle>
+<path d="M19.07 4.93a10 10 0 0 1 0 14.14M4.93 4.93a10 10 0 0 0 0 14.14">
+</path>
+</svg>
+   Manage Data
+  </button>
+</div>
+<div class="kpi-grid">
+<div class="kpi-card">
+<div class="kpi-label">
+    Reach
+   </div>
+<div class="kpi-val" id="kpi-reach">
+    —
+   </div>
+<div class="kpi-sub" id="kpi-reach-sub">
+    contacted / total
+   </div>
+</div>
+<div class="kpi-card">
+<div class="kpi-label">
+    Reply Rate
+   </div>
+<div class="kpi-val" id="kpi-reply">
+    —
+   </div>
+<div class="kpi-sub" id="kpi-reply-sub">
+    of contacted
+   </div>
+</div>
+<div class="kpi-card">
+<div class="kpi-label">
+    Close Rate
+   </div>
+<div class="kpi-val" id="kpi-close">
+    —
+   </div>
+<div class="kpi-sub" id="kpi-close-sub">
+    of replies
+   </div>
+</div>
+<div class="kpi-card">
+<div class="kpi-label">
+    Overall
+   </div>
+<div class="kpi-val" id="kpi-overall">
+    —
+   </div>
+<div class="kpi-sub">
+    total → closed
+   </div>
+</div>
+</div>
+<div class="card">
+<div class="sec-label">
+   Lead Score Tier vs Close Rate
+  </div>
+<div class="score-grid" id="score-chart">
+</div>
+</div>
+<div class="card">
+<div class="sec-label">
+   Pipeline Funnel
+  </div>
+<div id="stats-funnel">
+</div>
+</div>
+<div class="card">
+<div class="sec-label">
+   By Category Reply Rate
+  </div>
+<div id="cat-rate-chart">
+</div>
+</div>
+<div class="card">
+<div class="sec-label">
+   Status Breakdown
+  </div>
+<div id="stats-status">
+</div>
+</div>
+</div>
+<nav class="nav">
+<button class="nb on" onclick="showPg('dashboard',this)">
+<svg fill="none" stroke="currentColor" stroke-width="2" viewbox="0 0 24 24">
+<path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z">
+</path>
+<polyline points="9 22 9 12 15 12 15 22">
+</polyline>
+</svg>
+  Home
+ </button>
+<button class="nb" onclick="showPg('leads',this)">
+<svg fill="none" stroke="currentColor" stroke-width="2" viewbox="0 0 24 24">
+<path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2">
+</path>
+<circle cx="9" cy="7" r="4">
+</circle>
+<path d="M23 21v-2a4 4 0 0 0-3-3.87">
+</path>
+<path d="M16 3.13a4 4 0 0 1 0 7.75">
+</path>
+</svg>
+  Leads
+ </button>
+<button class="nb" onclick="showPg('scraper',this)">
+<svg fill="none" stroke="currentColor" stroke-width="2" viewbox="0 0 24 24">
+<circle cx="11" cy="11" r="8">
+</circle>
+<path d="m21 21-4.35-4.35">
+</path>
+</svg>
+  Scraper
+ </button>
+<button class="nb" onclick="showPg('stats',this)">
+<svg fill="none" stroke="currentColor" stroke-width="2" viewbox="0 0 24 24">
+<line x1="18" x2="18" y1="20" y2="10">
+</line>
+<line x1="12" x2="12" y1="20" y2="4">
+</line>
+<line x1="6" x2="6" y1="20" y2="14">
+</line>
+</svg>
+  Stats
+ </button>
+</nav>
 </body>
 </html>
