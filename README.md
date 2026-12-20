@@ -1,74 +1,88 @@
 # Lead CRM
 
-Lead CRM brings business discovery, lead management and conversion analysis together in a single workspace. Search public business listings, review results, prioritise follow-ups and record interactions. The mobile companion lets you review your contact list and queue edits when the desktop is temporarily offline.
+Lead CRM helps users discover businesses, organise contacts, prioritise follow-ups and track outreach results in one workspace. Its mobile companion lets users review contacts and queue edits when the desktop is temporarily offline. The original dashboard runs locally with a fresh SQLite database and requires no sign-in.
 
-This edition uses the original dashboard design and a fresh local SQLite database. It opens directly into the workspace without a sign-in.
+![Lead CRM overview populated with fictional contacts and estimated pipeline value](docs/desktop-demo.png)
+
+## Quick start
+
+1. Install [Node.js](https://nodejs.org/en/download) version 22.13 or newer.
+2. On GitHub, click **Code → Download ZIP**. Extract the ZIP file to a folder on your computer.
+3. Open the folder containing `package.json`. On Windows, click the File Explorer address bar, type `powershell` and press Enter to open a terminal in that folder. On macOS or Linux, open a terminal and navigate to the project folder.
+4. Check your Node.js version and start the app:
+
+   ```sh
+   node --version
+   npm start
+   ```
+
+   If Windows PowerShell blocks `npm`, run `npm.cmd start` instead. No additional npm packages need to be installed.
+
+5. Keep the terminal open and visit [http://127.0.0.1:3040](http://127.0.0.1:3040) in your browser. The dashboard starts with an empty workspace. Press Ctrl+C in the terminal when you want to stop the server.
+
+## Try a fictional example
+
+You can explore the app without business credentials, external services or real contact information.
+
+1. Open **Scraper** in the bottom navigation. Choose **Cafes**, enter `Sample District` as the area, and select **Fictional demo** as the source. Click **Start Scraping**.
+2. Choose **Review contact** on one of the results, then click **Save contact** to add it to your workspace.
+3. Select **Leads** and open the saved contact. Click **Edit** to change its details, enter a follow-up date and save the contact. Record a note, call, email or meeting in its activity history.
+4. Open **Home** to see follow-ups and the pipeline overview. Select **Stats** to explore the outcomes of your outreach.
+
+For a faster walkthrough, start with an empty workspace, open the gear icon and select **Load demo contacts** to populate the dashboard with fictional examples.
+
+![Fictional business search results awaiting review](docs/scraper-demo.png)
 
 ## Main features
 
 | Area | What it does |
 | --- | --- |
-| Overview | Shows estimated pipeline value, ranked follow-ups, lead counts, activity and recorded deal amounts. |
-| Leads | Switch between grid and list views, filter contacts, open profiles, record deals and log activity. |
-| Scraper | Search by business type and area and review results before saving. Includes fictional demo results for an offline walkthrough. |
-| Analytics | Compare lead outcomes across score bands and pipeline stages. |
-| Companion | Review contacts from a phone layout, queue offline edits and sync them after reconnecting. |
+| Overview | Shows estimated pipeline value, lead counts, ranked follow-ups, activity and recorded deal amounts. |
+| Leads | Switch between grid and list views, filter contacts, edit profiles, record deals and log activity. |
+| Scraper | Searches for businesses by category and area, with a preview before any contact is saved. |
+| Analytics | Compares lead outcomes across score ranges and pipeline stages. |
+| Companion | Provides a phone-friendly view of contacts, with offline edits and later synchronisation. |
 
+Set an estimated deal value per active outreach lead to calculate **Pipeline Value**. Mark a contact **Won** and enter actual upfront and monthly amounts with the close date to populate **Cash Tracker**. Estimates and recorded deal amounts are tracked separately. If you merge duplicate contacts, both activity histories move into the retained record.
 
-![Original Lead CRM Overview populated with fictional contacts and a sample estimated pipeline value](docs/desktop-demo.png)
+## Optional live business discovery
 
-## Run locally
+To search real public OpenStreetMap business listings, configure an Overpass API provider whose terms allow your use. The example uses the [dresel.systems Asia instance](https://wiki.openstreetmap.org/wiki/Overpass_API#Instances_with_data_only_for_a_specific_region).
 
-Use Node.js 22.13 or newer. Download the ZIP from GitHub and extract it. From the project folder, run:
+1. Stop the server using Ctrl+C. In the project terminal, set the provider and restart.
 
-```sh
-npm start
-```
+   Windows (PowerShell):
 
-The desktop workspace opens at [http://127.0.0.1:3040](http://127.0.0.1:3040). The [mobile companion](companion/) shares that workspace at [http://127.0.0.1:3040/companion/](http://127.0.0.1:3040/companion/). The app uses Node's built-in SQLite module and has no npm dependencies to install.
+   ```powershell
+   $env:LEAD_CRM_OVERPASS_URL = "https://ovp.dresel.systems/api-as/interpreter"
+   npm start
+   ```
 
-## Test the workflow
+   macOS or Linux:
 
-1. Open **Scraper** from the bottom navigation, choose a category, enter **Sample District**, select **Fictional demo**, and click **Start Scraping**. Search results stay in the preview until you choose **Review contact** and save one.
-2. Open the saved contact in **Leads**. Edit its details, set a follow-up and log a note, call, email or meeting. On **Home**, the overview shows ranked follow-ups. **Stats** shows won contacts by score band.
-3. Open **Companion** to work with the same lead list on a narrow screen. Update a status, follow-up date or note. Reopen the contact on the desktop to see the update.
-4. For a duplicate, review both records and choose which to retain. Both activity histories move into the retained record.
+   ```sh
+   export LEAD_CRM_OVERPASS_URL=https://ovp.dresel.systems/api-as/interpreter
+   npm start
+   ```
 
-To load a ready-made fictional example, open the gear icon and select **Load demo contacts** in an empty workspace.
+2. Refresh the dashboard and open **Scraper**. Select **OpenStreetMap** as the source. Try **Cafes** in **Kuala Lumpur** for the Asia provider.
+3. Click **Start Scraping**, review the results and save only the contacts you need.
 
-![Fictional Scraper results awaiting review](docs/scraper-demo.png)
+The request sends the category and city or town to the configured provider. Use the administrative area name recorded by OpenStreetMap and follow the provider's usage terms. Availability varies by region and category. Live records may include names, addresses, phone numbers, websites, public business emails and opening hours. Ratings and review counts are generally unavailable from OpenStreetMap. You can enter them manually where known, or use the fictional demo to explore these fields. [Map data attribution and licence](https://www.openstreetmap.org/copyright).
 
-The Pipeline Value card uses an estimate you enter per active outreach lead. Mark a contact **Won** and enter your actual upfront and monthly amounts with the close date to populate Cash Tracker. The estimate stays separate from recorded deal amounts.
+## Use the mobile companion
 
-## Live business discovery
+Open [http://127.0.0.1:3040/companion/](http://127.0.0.1:3040/companion/) in your computer browser to try the companion with the same contacts. For an Android phone, follow the [USB setup guide](companion/README.md) to connect the phone to the local server. The server listens only on the computer's loopback address (`127.0.0.1`).
 
-The live source is optional. Set `LEAD_CRM_OVERPASS_URL` to an HTTPS Overpass endpoint whose terms allow your use, then restart the server. The example below uses the [dresel.systems Asia instance](https://wiki.openstreetmap.org/wiki/Overpass_API#Instances_with_data_only_for_a_specific_region), which serves the region used in the live check.
+![Mobile companion with fictional contacts](docs/companion-demo.png)
 
-```powershell
-$env:LEAD_CRM_OVERPASS_URL = "https://ovp.dresel.systems/api-as/interpreter"
-npm start
-```
+Open the companion while connected before working offline. You can then view cached contacts and queue status, follow-up date and note edits. Reconnect and select **Refresh** to sync the changes. If the desktop changed the same fields first, the companion retains the queued edit for review. Activity logging requires a connection. Cached contacts and pending edits are stored in the phone's browser profile.
 
-In a POSIX shell, use `export LEAD_CRM_OVERPASS_URL=https://ovp.dresel.systems/api-as/interpreter` before starting. Choose **OpenStreetMap** in the discovery form. The search sends the public business category and city or town to the configured provider. For the Asia endpoint, try **Cafes** in **Kuala Lumpur**. Use the exact administrative area name as recorded by OpenStreetMap. Some cities or categories may return few results. Limit repeated searches and follow your provider's usage terms.
+## Storage and technical details
 
-Available records can include a business name, address, phone, website, public business email and opening hours. OpenStreetMap generally does not provide ratings or review counts. Those remain unavailable in live previews and can be entered manually where known. The demo source has fictional ratings and review counts. Results include OpenStreetMap attribution. [Map data licence](https://www.openstreetmap.org/copyright)
+- The app creates `data/leads.sqlite` and uses Node.js's built-in SQLite module. Stop the server before copying the database file to make or restore a backup. Use the gear icon to export contacts as CSV. Keep personal databases, exports and backups outside Git.
+- The contact-ranking system uses rating, review volume and website presence. It also considers business opening hours, overdue follow-ups and new leads. Unknown opening hours receive no open-hours bonus.
+- The server uses a local HTTP API with no cloud account. Interactions are logged manually. The companion can launch individual phone or WhatsApp links, but automated sending, scheduled scraping and messaging flows are outside the scope of this release.
+- Set the `LEAD_CRM_DATA_DIR` environment variable for a separate database location or `PORT` to change the default local port.
 
-## Use the companion on a phone
-
-[See the fictional mobile preview](docs/companion-demo.png). For an Android USB test, install [Android Platform Tools](https://developer.android.com/tools/releases/platform-tools), enable USB debugging on a trusted device, and connect it to the computer running Lead CRM. Once the device authorises the connection, run:
-
-```sh
-adb reverse tcp:3040 tcp:3040
-```
-
-In the phone browser, open **http://127.0.0.1:3040/companion/**. If you changed the server port, update both forwarding ports and the URL. The app remains bound to loopback. [Chrome's USB port forwarding guide](https://developer.chrome.com/docs/devtools/remote-debugging/local-server)
-
-Open the companion while connected before working offline. It can show the last synced contacts and queue status, follow-up and note edits locally. Open it again while connected to sync. If the desktop changed the same field in the meantime, the companion asks you to resolve the conflict. Activity logging requires a connection. Cached contacts and pending edits are stored in that browser profile. Use it on a trusted phone.
-
-## Storage and checks
-
-The app creates `data/leads.sqlite`. To back up or restore it, stop the server before copying the file. Set `LEAD_CRM_DATA_DIR` for a separate workspace or `PORT` for a different local port. Keep database files, exports and backups out of Git.
-
-Contact priority uses rating, review volume and website presence, with additional weight for open business hours, overdue follow-ups and new leads. Unknown opening hours receive no open-hours bonus. Use the gear icon to export contacts as CSV. Interactions are recorded manually. The local edition supports manual interaction records and individual phone or WhatsApp links in the companion. Cloud accounts, scheduled bulk scraping, messaging flows and automated sending are excluded from this release.
-
-Run `npm test` for the six checks covering local persistence, duplicate merges, opening hours, CSV export, discovery and schema migration. The browser workflows were also tested with fictional data. The local API, discovery provider and SQLite store are in [server.mjs](server.mjs), [discovery.mjs](discovery.mjs) and [store.mjs](store.mjs).
+Run `npm test` from the project folder to check local persistence, duplicate merges, opening hours, CSV export, business discovery and schema migration. The browser workflows were also tested with fictional data. See [server.mjs](server.mjs), [store.mjs](store.mjs) and [discovery.mjs](discovery.mjs) for the local API, SQLite store and provider integration.
