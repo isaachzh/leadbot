@@ -4,6 +4,16 @@ The companion is a mobile-friendly view of Lead CRM. It reads and edits the same
 
 ![Mobile companion with fictional contacts](../docs/companion-demo.png)
 
+## Why use the companion?
+
+The desktop dashboard remains the source of truth. The companion is useful when you're away from your desk and want to check a saved phone number, see due follow-ups, update a contact's outreach stage or add a note without running the desktop interface on a small screen.
+
+- Search cached contacts and filter due follow-ups.
+- Queue status, date and note changes when the desktop is temporarily disconnected.
+- Sync the queue after reconnecting; conflicting fields remain for review rather than silently overwriting desktop changes.
+
+Calls or WhatsApp links open the relevant phone app; the companion does not send messages automatically. Activity logging requires a connection. The optional Android USB setup keeps traffic local to the computer.
+
 ## Try it on your computer
 
 1. Follow the [Lead CRM quick start](../README.md#quick-start). Keep the server running in your terminal.

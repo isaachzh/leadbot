@@ -4,6 +4,38 @@ Lead CRM helps users discover businesses, organise contacts, prioritise follow-u
 
 ![Lead CRM overview populated with fictional contacts and estimated pipeline value](docs/desktop-demo.png)
 
+[Try a fictional example](#try-a-fictional-example) · [Quick start](#quick-start) · [Mobile companion](#use-the-mobile-companion)
+
+## From business discovery to follow-up
+
+### Find leads worth reviewing
+
+Choose a business category and area in Scraper, review the results and save promising contacts individually. Try the built-in fictional source without calling an external provider, or connect a compatible public OpenStreetMap provider for live discovery.
+
+![Business discovery results showing contact cards before saving](docs/scraper-demo.png)
+
+### Manage a pipeline, not just a contact list
+
+The Leads workspace groups contacts by status and provides a place to record notes, deal values and activities. The overview ranks follow-ups using saved contact attributes and timing, and the analytics view compares outcomes across score ranges and stages. Estimates and actual recorded deal amounts stay separate.
+
+### Continue from your phone
+
+![Mobile companion showing the same fictional contacts](docs/companion-demo.png)
+
+The companion presents the desktop contacts in a phone-friendly interface. Open it while connected to cache contacts, queue status, follow-up and note edits while offline, then refresh when reconnected. Conflicting edits stay available for review. An Android phone can connect over USB to the local desktop server; no public hosting is required.
+
+### Feature overview
+
+| Area | What it does |
+| --- | --- |
+| Overview | Shows estimated pipeline value, lead counts, ranked follow-ups, activity and recorded deal amounts. |
+| Leads | Switch between grid and list views, filter contacts, edit profiles, record deals and log activity. |
+| Scraper | Searches for businesses by category and area, with a preview before any contact is saved. |
+| Analytics | Compares lead outcomes across score ranges and pipeline stages. |
+| Companion | Provides a phone-friendly view of contacts, with offline edits and later synchronisation. |
+
+Set an estimated deal value per active outreach lead to calculate **Pipeline Value**. Mark a contact **Won** and enter actual upfront and monthly amounts with the close date to populate **Cash Tracker**. Estimates and recorded deal amounts are tracked separately. If you merge duplicate contacts, both activity histories move into the retained record.
+
 ## Quick start
 
 1. Install [Node.js](https://nodejs.org/en/download) version 22.13 or newer.
@@ -30,20 +62,6 @@ You can explore the app without business credentials, external services or real 
 4. Open **Home** to see follow-ups and the pipeline overview. Select **Stats** to explore the outcomes of your outreach.
 
 For a faster walkthrough, start with an empty workspace, open the gear icon and select **Load demo contacts** to populate the dashboard with fictional examples.
-
-![Fictional business search results awaiting review](docs/scraper-demo.png)
-
-## Main features
-
-| Area | What it does |
-| --- | --- |
-| Overview | Shows estimated pipeline value, lead counts, ranked follow-ups, activity and recorded deal amounts. |
-| Leads | Switch between grid and list views, filter contacts, edit profiles, record deals and log activity. |
-| Scraper | Searches for businesses by category and area, with a preview before any contact is saved. |
-| Analytics | Compares lead outcomes across score ranges and pipeline stages. |
-| Companion | Provides a phone-friendly view of contacts, with offline edits and later synchronisation. |
-
-Set an estimated deal value per active outreach lead to calculate **Pipeline Value**. Mark a contact **Won** and enter actual upfront and monthly amounts with the close date to populate **Cash Tracker**. Estimates and recorded deal amounts are tracked separately. If you merge duplicate contacts, both activity histories move into the retained record.
 
 ## Optional live business discovery
 
@@ -73,8 +91,6 @@ The request sends the category and city or town to the configured provider. Use 
 ## Use the mobile companion
 
 Open [http://127.0.0.1:3040/companion/](http://127.0.0.1:3040/companion/) in your computer browser to try the companion with the same contacts. For an Android phone, follow the [USB setup guide](companion/README.md) to connect the phone to the local server. The server listens only on the computer's loopback address (`127.0.0.1`).
-
-![Mobile companion with fictional contacts](docs/companion-demo.png)
 
 Open the companion while connected before working offline. You can then view cached contacts and queue status, follow-up date and note edits. Reconnect and select **Refresh** to sync the changes. If the desktop changed the same fields first, the companion retains the queued edit for review. Activity logging requires a connection. Cached contacts and pending edits are stored in the phone's browser profile.
 
