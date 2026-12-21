@@ -1,8 +1,14 @@
-# Lead CRM
+# LeadBot — Lead CRM
 
-Lead CRM helps users discover businesses, organise contacts, prioritise follow-ups and track outreach results in one workspace. Its mobile companion lets users review contacts and queue edits when the desktop is temporarily offline. The original dashboard runs locally with a fresh SQLite database and requires no sign-in.
+**From a business search to a prioritised outreach pipeline — with a phone companion that keeps working offline.**
+
+LeadBot is a local prospecting and customer relationship management workspace. Instead of copying business listings into a spreadsheet and manually deciding whom to contact, discover contacts, review them before saving, rank follow-ups and measure conversion across the pipeline. The phone companion can cache contacts and queue edits when the desktop is unavailable. The desktop runs locally with a fresh SQLite database; no sign-in is required.
+
+**Stack:** JavaScript · Node.js HTTP API · SQLite · HTML/CSS · Service Worker
 
 ![Lead CRM overview populated with fictional contacts and estimated pipeline value](docs/desktop-demo.png)
+
+*Actual local app with 16 fictional contacts. Estimated pipeline and conversion values are demonstration data, not real business results.*
 
 [Try a fictional example](#try-a-fictional-example) · [Quick start](#quick-start) · [Mobile companion](#use-the-mobile-companion)
 
@@ -16,13 +22,34 @@ Choose a business category and area in Scraper, review the results and save prom
 
 ### Manage a pipeline, not just a contact list
 
-The Leads workspace groups contacts by status and provides a place to record notes, deal values and activities. The overview ranks follow-ups using saved contact attributes and timing, and the analytics view compares outcomes across score ranges and stages. Estimates and actual recorded deal amounts stay separate.
+Each contact has a profile, pipeline status, follow-up date, activity history and optional deal amounts. The overview ranks active work using a weighted lead score (rating, review count and website presence), then considers overdue follow-ups and opening hours. Unknown hours are not treated as open.
+
+![Contact profile with pipeline stage, business information, notes and follow-up details](docs/contact-demo.png)
+
+### Measure conversion by lead quality
+
+The Analytics workspace compares won contacts against three score bands, reports reach, reply and close rates with their denominators, and breaks down pipeline stages and replies by category. This lets you evaluate whether the scoring approach is useful instead of assuming it improves conversion.
+
+![Analytics showing score-tier conversion, pipeline funnel and replies by category](docs/analytics-demo.png)
+
+*These figures are computed from the same 16 fictional contacts shown above, not actual sales performance.*
 
 ### Continue from your phone
 
-![Mobile companion showing the same fictional contacts](docs/companion-demo.png)
+![Mobile companion showing a fictional contact edit saved on the device while offline](docs/companion-demo.png)
+
+*This queued note was saved while the test browser was offline, then successfully synced back to the same SQLite record when reconnected.*
 
 The companion presents the desktop contacts in a phone-friendly interface. Open it while connected to cache contacts, queue status, follow-up and note edits while offline, then refresh when reconnected. Conflicting edits stay available for review. An Android phone can connect over USB to the local desktop server; no public hosting is required.
+
+## Engineering highlights
+
+| Problem | Implementation |
+| --- | --- |
+| Prioritising a noisy contact list | A weighted [scoring function](store.mjs) combines ratings, logarithmic review volume and missing-website weighting. The desktop adds time-aware follow-up priorities separately from the base score. |
+| Keeping records consistent | SQLite persists leads, deal values and activities. Duplicate merges retain both activity histories; input validation and a loopback-only HTTP API help contain the local workspace. |
+| Working across devices without a cloud account | The [companion](companion/app.js) caches contacts, queues field-level edits and sends conditional updates on reconnect. If a desktop edit overlaps, the queued edit is retained rather than silently overwriting the new value. |
+| Verifying behaviour | Six automated tests cover discovery, persistence, opening hours, merge, export and schema migration. Browser walkthroughs also exercised the local UI and phone-style offline edit workflow. |
 
 ### Feature overview
 
